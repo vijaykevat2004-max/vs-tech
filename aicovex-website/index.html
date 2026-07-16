@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AICOVEX TECHNOLOGIES — AI, Software & Industrial Automation</title>
+<meta name="description" content="AICOVEX TECHNOLOGIES engineers intelligent systems where AI and software meet the factory floor — PLC, VFD, HMI, drives, SCADA, custom software, websites and automation." />
+<meta name="theme-color" content="#0A0E14" />
+<style>
+  /* ============ TOKENS ============ */
+  :root{
+    --bg:#0A0E14; --bg-2:#0D131C; --surface:#111A26; --surface-2:#17212F;
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+    --text:#E7EEF6; --muted:#93A1B4; --faint:#61708200;
+    --cyan:#2CE6F6; --cyan-deep:#12B9D1; --cyan-ghost:rgba(44,230,246,.12);
+    --amber:#FFB020; --amber-deep:#E8833A; --amber-ghost:rgba(255,176,32,.12);
+    --grid-line:rgba(255,255,255,.035);
+    --shadow:0 24px 60px -20px rgba(0,0,0,.7);
+    --font-display:"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+    --font-body:"SF Pro Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    --font-mono:"SF Mono","JetBrains Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+    --maxw:1200px;
+    --r:16px; --r-lg:24px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#EBEFF4; --bg-2:#E4EAF1; --surface:#FFFFFF; --surface-2:#F4F7FB;
+      --border:rgba(12,22,38,.10); --border-strong:rgba(12,22,38,.18);
+      --text:#0D1722; --muted:#53616F; --grid-line:rgba(12,22,38,.05);
+      --cyan:#0892A6; --cyan-deep:#066B7C; --cyan-ghost:rgba(8,146,166,.10);
+      --amber:#B96C12; --amber-deep:#8F5109; --amber-ghost:rgba(185,108,18,.12);
+      --shadow:0 24px 50px -24px rgba(20,40,70,.28);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A0E14; --bg-2:#0D131C; --surface:#111A26; --surface-2:#17212F;
+    --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.14);
+    --text:#E7EEF6; --muted:#93A1B4; --grid-line:rgba(255,255,255,.035);
+    --cyan:#2CE6F6; --cyan-deep:#12B9D1; --cyan-ghost:rgba(44,230,246,.12);
+    --amber:#FFB020; --amber-deep:#E8833A; --amber-ghost:rgba(255,176,32,.12);
+    --shadow:0 24px 60px -20px rgba(0,0,0,.7);
+  }
+  :root[data-theme="light"]{
+    --bg:#EBEFF4; --bg-2:#E4EAF1; --surface:#FFFFFF; --surface-2:#F4F7FB;
+    --border:rgba(12,22,38,.10); --border-strong:rgba(12,22,38,.18);
+    --text:#0D1722; --muted:#53616F; --grid-line:rgba(12,22,38,.05);
+    --cyan:#0892A6; --cyan-deep:#066B7C; --cyan-ghost:rgba(8,146,166,.10);
+    --amber:#B96C12; --amber-deep:#8F5109; --amber-ghost:rgba(185,108,18,.12);
+    --shadow:0 24px 50px -24px rgba(20,40,70,.28);
+  }
+
+  /* ============ RESET ============ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--font-body);
+    line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img,canvas{max-width:100%;display:block}
+  ::selection{background:var(--cyan);color:#03121a}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:4px}
+
+  /* ============ ATMOSPHERE ============ */
+  .bg-field{position:fixed;inset:0;z-index:-2;background:
+    radial-gradient(1200px 700px at 78% -8%, rgba(44,230,246,.10), transparent 60%),
+    radial-gradient(1000px 600px at 8% 12%, rgba(255,176,32,.06), transparent 55%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));}
+  .bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:linear-gradient(180deg,#000 0%,#000 60%,transparent 100%);
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 60%,transparent 100%);}
+
+  /* ============ LAYOUT ============ */
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  section{position:relative}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--cyan);display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--cyan);opacity:.7}
+  .eyebrow.amber{color:var(--amber)}
+  .eyebrow.amber::before{background:var(--amber)}
+  h1,h2,h3{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;
+    line-height:1.04;text-wrap:balance}
+  .sec-head{max-width:720px;margin-bottom:56px}
+  .sec-head h2{font-size:clamp(30px,4.6vw,52px);margin:18px 0 16px}
+  .sec-head p{color:var(--muted);font-size:clamp(16px,1.5vw,19px);max-width:60ch}
+
+  /* ============ NAV ============ */
+  header{position:sticky;top:0;z-index:50;transition:background .3s,border-color .3s,backdrop-filter .3s}
+  header.scrolled{background:color-mix(in srgb,var(--bg) 78%,transparent);
+    backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;align-items:center;gap:12px;font-family:var(--font-display);
+    font-weight:800;letter-spacing:.01em;font-size:18px}
+  .brand .mark{position:relative;width:30px;height:30px;flex:0 0 auto}
+  .brand .mark svg{width:100%;height:100%}
+  .brand .live{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 0 0 var(--cyan);animation:pulse 2.4s infinite}
+  .brand b{color:var(--cyan)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(44,230,246,.55)}70%{box-shadow:0 0 0 9px rgba(44,230,246,0)}100%{box-shadow:0 0 0 0 rgba(44,230,246,0)}}
+  .nav-links{display:flex;align-items:center;gap:34px}
+  .nav-links a{font-size:14.5px;color:var(--muted);transition:color .2s;position:relative}
+  .nav-links a:hover{color:var(--text)}
+  .nav-actions{display:flex;align-items:center;gap:14px}
+  .theme-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);cursor:pointer;display:grid;place-items:center;
+    transition:border-color .2s,transform .2s}
+  .theme-btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+  .theme-btn svg{width:18px;height:18px}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-body);
+    font-weight:600;font-size:14.5px;padding:12px 20px;border-radius:12px;cursor:pointer;
+    border:1px solid transparent;transition:transform .18s,box-shadow .25s,background .2s,border-color .2s;white-space:nowrap}
+  .btn-primary{background:linear-gradient(135deg,var(--cyan),var(--cyan-deep));color:#03151b;
+    box-shadow:0 8px 26px -8px rgba(44,230,246,.6)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(44,230,246,.7)}
+  .btn-ghost{border-color:var(--border-strong);color:var(--text);background:transparent}
+  .btn-ghost:hover{border-color:var(--cyan);transform:translateY(-2px)}
+  .menu-toggle{display:none;width:42px;height:42px;border-radius:11px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);cursor:pointer}
+
+  /* ============ HERO ============ */
+  .hero{position:relative;padding:clamp(60px,9vw,120px) 0 clamp(60px,7vw,96px);overflow:hidden}
+  #hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.9}
+  .hero .wrap{position:relative;z-index:2}
+  .hero-inner{max-width:820px}
+  .status-chip{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    border:1px solid var(--border);background:color-mix(in srgb,var(--surface) 70%,transparent);
+    padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+  .status-chip .dot{width:7px;height:7px;border-radius:50%;background:#37d67a;box-shadow:0 0 8px #37d67a;animation:pulse-g 2s infinite}
+  @keyframes pulse-g{50%{opacity:.4}}
+  .hero h1{font-size:clamp(40px,7.4vw,84px);margin:26px 0 0}
+  .hero h1 .grad{background:linear-gradient(120deg,var(--cyan),#7fe9ff 40%,var(--amber));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{font-size:clamp(17px,1.9vw,21px);color:var(--muted);max-width:60ch;margin:26px 0 0}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+  .hero-metrics{display:flex;flex-wrap:wrap;gap:34px;margin-top:56px;padding-top:34px;border-top:1px solid var(--border)}
+  .hmetric .n{font-family:var(--font-mono);font-weight:700;font-size:clamp(26px,3vw,34px);
+    color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .hmetric .n b{color:var(--cyan);font-weight:700}
+  .hmetric .l{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* ============ TICKER ============ */
+  .ticker{border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    background:color-mix(in srgb,var(--surface) 55%,transparent);overflow:hidden;padding:16px 0}
+  .ticker-track{display:flex;gap:52px;width:max-content;animation:scroll-x 26s linear infinite}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes scroll-x{to{transform:translateX(-50%)}}
+  .ticker-item{display:inline-flex;align-items:center;gap:52px;font-family:var(--font-mono);
+    font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .ticker-item span{color:var(--text)}
+  .ticker-item i{width:6px;height:6px;border-radius:50%;background:var(--amber);font-style:normal;display:inline-block}
+
+  /* ============ SERVICES ============ */
+  .services{padding:clamp(80px,11vw,130px) 0}
+  .svc-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+  .card{background:linear-gradient(180deg,var(--surface),var(--surface-2));
+    border:1px solid var(--border);border-radius:var(--r-lg);padding:30px;position:relative;
+    overflow:hidden;transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(140deg,var(--cyan),transparent 40%);opacity:0;transition:opacity .35s;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:transparent}
+  .card:hover::after{opacity:1}
+  .svc-a{grid-column:span 2}
+  .svc-b{grid-column:span 2}
+  .svc-c{grid-column:span 2}
+  .svc-d{grid-column:span 3}
+  .svc-e{grid-column:span 3}
+  .card .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+    background:var(--cyan-ghost);border:1px solid var(--border);margin-bottom:22px;color:var(--cyan)}
+  .card.hot .ico{background:var(--amber-ghost);color:var(--amber)}
+  .card .ico svg{width:26px;height:26px}
+  .card h3{font-size:22px;margin-bottom:10px}
+  .card p{color:var(--muted);font-size:15px}
+  .card .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .tag{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);
+    border:1px solid var(--border);border-radius:7px;padding:5px 10px;background:color-mix(in srgb,var(--bg) 40%,transparent)}
+  .card.hot .tag{color:var(--amber)}
+  .badge-new{position:absolute;top:22px;right:22px;font-family:var(--font-mono);font-size:10.5px;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber);
+    border-radius:6px;padding:3px 8px}
+
+  /* ============ INDUSTRIAL ============ */
+  .industrial{padding:clamp(80px,11vw,130px) 0;position:relative}
+  .industrial::before{content:"";position:absolute;inset:0;z-index:0;
+    background:radial-gradient(900px 500px at 85% 20%,var(--amber-ghost),transparent 60%)}
+  .industrial .wrap{position:relative;z-index:1}
+  .ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:14px}
+  .ind-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+    padding:26px;transition:transform .3s,border-color .3s,background .3s}
+  .ind-card:hover{transform:translateY(-4px);border-color:var(--amber);background:var(--surface-2)}
+  .ind-card .abbr{font-family:var(--font-mono);font-weight:700;font-size:13px;letter-spacing:.14em;
+    color:var(--amber);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .ind-card .abbr .led{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+  .ind-card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
+  .ind-card p{color:var(--muted);font-size:14.5px}
+  .panel-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px;padding:22px 24px;
+    border:1px dashed var(--border-strong);border-radius:var(--r);
+    background:color-mix(in srgb,var(--surface) 50%,transparent);align-items:center}
+  .panel-strip .ps-label{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);margin-right:8px}
+  .chip-i{font-family:var(--font-mono);font-size:12.5px;color:var(--text);border:1px solid var(--border);
+    border-radius:8px;padding:7px 12px;background:var(--bg-2);display:inline-flex;gap:8px;align-items:center}
+  .chip-i i{width:6px;height:6px;border-radius:50%;background:var(--cyan);font-style:normal}
+
+  /* ============ PROCESS ============ */
+  .process{padding:clamp(80px,11vw,130px) 0}
+  .proc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:20px;
+    border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
+  .step{padding:32px 26px;border-right:1px solid var(--border);position:relative;transition:background .3s}
+  .step:last-child{border-right:none}
+  .step:hover{background:var(--surface-2)}
+  .step .no{font-family:var(--font-mono);font-size:13px;color:var(--cyan);letter-spacing:.1em}
+  .step .bar{height:2px;background:var(--border);margin:16px 0;position:relative;overflow:hidden}
+  .step .bar::after{content:"";position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--cyan),var(--amber));transition:width .8s ease}
+  .step.in .bar::after{width:100%}
+  .step h3{font-size:18px;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:14px}
+
+  /* ============ STATS ============ */
+  .stats{padding:clamp(70px,9vw,110px) 0}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .stat{background:linear-gradient(180deg,var(--surface),var(--surface-2));border:1px solid var(--border);
+    border-radius:var(--r);padding:30px;text-align:left}
+  .stat .n{font-family:var(--font-mono);font-weight:700;font-size:clamp(34px,4.5vw,46px);
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+    background:linear-gradient(120deg,var(--cyan),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .l{color:var(--muted);font-size:14px;margin-top:6px}
+
+  /* ============ CTA BAND ============ */
+  .cta-band{padding:clamp(70px,9vw,110px) 0}
+  .cta-inner{position:relative;overflow:hidden;border:1px solid var(--border-strong);
+    border-radius:var(--r-lg);padding:clamp(40px,6vw,72px);text-align:center;
+    background:radial-gradient(700px 300px at 50% -20%,var(--cyan-ghost),transparent 70%),var(--surface)}
+  .cta-inner h2{font-size:clamp(28px,4.4vw,50px);margin-bottom:16px}
+  .cta-inner p{color:var(--muted);max-width:54ch;margin:0 auto 30px;font-size:17px}
+  .cta-inner .hero-cta{justify-content:center}
+
+  /* ============ CONTACT ============ */
+  .contact{padding:clamp(80px,11vw,130px) 0}
+  .contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+  .contact-info h2{font-size:clamp(28px,4vw,44px);margin:16px 0 18px}
+  .contact-info p{color:var(--muted);max-width:44ch;margin-bottom:30px}
+  .info-list{display:flex;flex-direction:column;gap:16px}
+  .info-item{display:flex;gap:14px;align-items:flex-start}
+  .info-item .ii{width:42px;height:42px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    background:var(--cyan-ghost);color:var(--cyan);border:1px solid var(--border)}
+  .info-item .ii svg{width:19px;height:19px}
+  .info-item .k{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .info-item .v{font-size:15.5px;color:var(--text);margin-top:2px}
+  form{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:30px}
+  .field{margin-bottom:18px}
+  .field label{display:block;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .field input,.field select,.field textarea{width:100%;background:var(--bg-2);color:var(--text);
+    border:1px solid var(--border);border-radius:11px;padding:13px 15px;font-family:var(--font-body);
+    font-size:15px;transition:border-color .2s,box-shadow .2s}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--cyan);
+    box-shadow:0 0 0 3px var(--cyan-ghost)}
+  .field textarea{resize:vertical;min-height:110px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  form .btn-primary{width:100%;justify-content:center;margin-top:6px}
+  .form-note{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:14px;text-align:center}
+
+  /* ============ FOOTER ============ */
+  footer{border-top:1px solid var(--border);padding:64px 0 40px;margin-top:20px}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+  .foot-brand p{color:var(--muted);font-size:14.5px;max-width:34ch;margin-top:16px}
+  .foot-col h4{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:18px}
+  .foot-col a{display:block;color:var(--text);opacity:.8;font-size:14.5px;margin-bottom:11px;transition:opacity .2s,color .2s}
+  .foot-col a:hover{opacity:1;color:var(--cyan)}
+  .foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:18px;
+    padding-top:26px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .foot-bottom p{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+  .foot-bottom .socials{display:flex;gap:10px}
+  .foot-bottom .socials a{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+    display:grid;place-items:center;color:var(--muted);transition:color .2s,border-color .2s,transform .2s}
+  .foot-bottom .socials a:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-2px)}
+  .foot-bottom .socials svg{width:17px;height:17px}
+
+  /* ============ REVEAL ============ */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal[data-d="1"]{transition-delay:.08s}
+  .reveal[data-d="2"]{transition-delay:.16s}
+  .reveal[data-d="3"]{transition-delay:.24s}
+  .reveal[data-d="4"]{transition-delay:.32s}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    .ticker-track{animation:none}
+    .brand .live,.status-chip .dot,.ind-card .abbr .led{animation:none}
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:980px){
+    .svc-grid{grid-template-columns:repeat(2,1fr)}
+    .svc-a,.svc-b,.svc-c,.svc-d,.svc-e{grid-column:span 1}
+    .ind-grid{grid-template-columns:repeat(2,1fr)}
+    .proc-grid{grid-template-columns:repeat(2,1fr)}
+    .step{border-right:none;border-bottom:1px solid var(--border)}
+    .stat-grid{grid-template-columns:repeat(2,1fr)}
+    .contact-grid{grid-template-columns:1fr;gap:36px}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:32px}
+  }
+  @media (max-width:640px){
+    .nav-links{display:none}
+    .nav-actions .btn-ghost{display:none}
+    .menu-toggle{display:grid;place-items:center}
+    .svc-grid{grid-template-columns:1fr}
+    .ind-grid{grid-template-columns:1fr}
+    .proc-grid{grid-template-columns:1fr}
+    .stat-grid{grid-template-columns:1fr 1fr}
+    .row-2{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr;gap:26px}
+    .hero-metrics{gap:24px}
+    /* mobile menu */
+    .nav-links.open{display:flex;position:absolute;top:74px;left:0;right:0;flex-direction:column;
+      align-items:flex-start;gap:4px;padding:16px 24px 24px;background:var(--bg);border-bottom:1px solid var(--border)}
+    .nav-links.open a{padding:10px 0;width:100%;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="bg-field"></div>
+<div class="bg-grid"></div>
+
+<!-- ============ NAV ============ -->
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="AICOVEX Technologies home">
+      <span class="mark">
+        <span class="live"></span>
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M16 2 3 9v14l13 7 13-7V9L16 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" style="color:var(--cyan)"/>
+          <path d="M16 9v14M9 12.5l7 3.5 7-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber)"/>
+          <circle cx="16" cy="16" r="2.3" fill="currentColor" style="color:var(--cyan)"/>
+        </svg>
+      </span>
+      AICOVEX <b>&nbsp;TECH</b>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#services">Services</a>
+      <a href="#industrial">Industrial</a>
+      <a href="#process">Process</a>
+      <a href="#stats">Impact</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme"></button>
+      <a href="#contact" class="btn btn-ghost">Talk to us</a>
+      <a href="#contact" class="btn btn-primary">Start a project →</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-inner">
+      <span class="status-chip"><span class="dot"></span>Systems online · AI · Software · Industrial Automation</span>
+      <h1>Where intelligence<br>meets <span class="grad">motion.</span></h1>
+      <p class="lead">AICOVEX TECHNOLOGIES engineers the full stack of modern industry — from AI models and web platforms to the PLCs, VFDs, HMIs and drives that run your factory floor. One partner, from cloud to control panel.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">Start a project →</a>
+        <a href="#services" class="btn btn-ghost">Explore capabilities</a>
+      </div>
+      <div class="hero-metrics">
+        <div class="hmetric"><div class="n" data-count="5">0</div><div class="l">Core disciplines</div></div>
+        <div class="hmetric"><div class="n" data-count="120" data-suffix="+">0</div><div class="l">Systems shipped</div></div>
+        <div class="hmetric"><div class="n" data-count="99" data-suffix=".9%">0</div><div class="l">Uptime engineered</div></div>
+        <div class="hmetric"><div class="n">24<b>/</b>7</div><div class="l">Support & monitoring</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item"><span>PLC</span><i></i><span>VFD</span><i></i><span>HMI</span><i></i><span>DRIVES</span><i></i><span>SCADA</span><i></i><span>ARTIFICIAL INTELLIGENCE</span><i></i><span>WEB PLATFORMS</span><i></i><span>PROCESS AUTOMATION</span><i></i></span>
+  </div>
+</div>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">What we build</span>
+      <h2>Five disciplines. One engineering team.</h2>
+      <p>Most vendors do software or automation. We do both — and we make them talk to each other, so your data and your machines move as one system.</p>
+    </div>
+    <div class="svc-grid">
+      <article class="card svc-a reveal" data-d="1">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Artificial Intelligence</h3>
+        <p>Custom models, computer vision, predictive maintenance and LLM-powered agents that turn raw plant and business data into decisions.</p>
+        <div class="tags"><span class="tag">Computer Vision</span><span class="tag">Predictive</span><span class="tag">LLM Agents</span></div>
+      </article>
+      <article class="card svc-b reveal" data-d="2">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Software Engineering</h3>
+        <p>Bespoke platforms, ERP/MES, APIs and mobile apps built to production standards — scalable, tested and yours to own.</p>
+        <div class="tags"><span class="tag">ERP / MES</span><span class="tag">APIs</span><span class="tag">Mobile</span></div>
+      </article>
+      <article class="card svc-c reveal" data-d="3">
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Web &amp; Product</h3>
+        <p>High-conversion websites, dashboards and design systems — fast, accessible and engineered to look like the best in your industry.</p>
+        <div class="tags"><span class="tag">Websites</span><span class="tag">Dashboards</span><span class="tag">UX / UI</span></div>
+      </article>
+      <article class="card hot svc-d reveal" data-d="1">
+        <span class="badge-new">New</span>
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.4"/></svg>
+        </div>
+        <h3>Automation</h3>
+        <p>Software automation that removes the busywork — workflow orchestration, RPA, IoT data pipelines and system-to-system integrations that run 24/7 without a human in the loop.</p>
+        <div class="tags"><span class="tag">Workflows</span><span class="tag">RPA</span><span class="tag">IoT Pipelines</span><span class="tag">Integrations</span></div>
+      </article>
+      <article class="card hot svc-e reveal" data-d="2">
+        <span class="badge-new">New</span>
+        <div class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 13v3" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Industrial Automation</h3>
+        <p>The factory floor, engineered. PLC programming, VFD &amp; drive commissioning, HMI/SCADA, control panel design and complete line automation — safe, compliant and production-ready.</p>
+        <div class="tags"><span class="tag">PLC</span><span class="tag">VFD</span><span class="tag">HMI</span><span class="tag">Drives</span><span class="tag">SCADA</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INDUSTRIAL DEEP-DIVE ============ -->
+<section class="industrial" id="industrial">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow amber">Industrial automation</span>
+      <h2>From control panel to production line.</h2>
+      <p>Real hardware, real plants. We program, wire, commission and support the systems that keep machines running — and we tie them back to the AI and dashboards you actually watch.</p>
+    </div>
+    <div class="ind-grid">
+      <article class="ind-card reveal" data-d="1">
+        <div class="abbr"><span class="led"></span>PLC</div>
+        <h3>PLC Programming</h3>
+        <p>Ladder, structured text and function-block logic on Siemens, Allen-Bradley, Delta, Mitsubishi and more — with clean, documented, maintainable code.</p>
+      </article>
+      <article class="ind-card reveal" data-d="2">
+        <div class="abbr"><span class="led"></span>VFD</div>
+        <h3>VFD &amp; Motor Control</h3>
+        <p>Variable frequency drive selection, parameterisation and tuning for precise speed, torque and energy-efficient motor control.</p>
+      </article>
+      <article class="ind-card reveal" data-d="3">
+        <div class="abbr"><span class="led"></span>HMI</div>
+        <h3>HMI Development</h3>
+        <p>Operator screens that are actually usable — clear alarms, live trends and touch interfaces that reduce errors on the floor.</p>
+      </article>
+      <article class="ind-card reveal" data-d="1">
+        <div class="abbr"><span class="led"></span>DRV</div>
+        <h3>Servo &amp; Drives</h3>
+        <p>Servo drives, steppers and motion control for high-precision positioning, indexing and synchronised multi-axis machines.</p>
+      </article>
+      <article class="ind-card reveal" data-d="2">
+        <div class="abbr"><span class="led"></span>SCA</div>
+        <h3>SCADA &amp; IIoT</h3>
+        <p>Plant-wide supervision, data historians and IIoT connectivity — every machine reporting to one live dashboard.</p>
+      </article>
+      <article class="ind-card reveal" data-d="3">
+        <div class="abbr"><span class="led"></span>PNL</div>
+        <h3>Control Panel Design</h3>
+        <p>Electrical design, panel building and wiring to standard — safe, labelled, inspection-ready and built to last.</p>
+      </article>
+    </div>
+    <div class="panel-strip reveal">
+      <span class="ps-label">Also engineered</span>
+      <span class="chip-i"><i></i>Retrofits &amp; upgrades</span>
+      <span class="chip-i"><i></i>Line automation</span>
+      <span class="chip-i"><i></i>Safety &amp; interlocks</span>
+      <span class="chip-i"><i></i>Energy monitoring</span>
+      <span class="chip-i"><i></i>Remote diagnostics</span>
+      <span class="chip-i"><i></i>AMC &amp; support</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="process" id="process">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How we work</span>
+      <h2>A path from idea to running system.</h2>
+      <p>One accountable team through every stage — no handoffs between "the software people" and "the automation people."</p>
+    </div>
+    <div class="proc-grid">
+      <div class="step reveal" data-d="1"><div class="no">01</div><div class="bar"></div><h3>Discover</h3><p>We study your process, constraints and goals on site or on call.</p></div>
+      <div class="step reveal" data-d="2"><div class="no">02</div><div class="bar"></div><h3>Engineer</h3><p>Architecture, electrical design and software specs, reviewed with you.</p></div>
+      <div class="step reveal" data-d="3"><div class="no">03</div><div class="bar"></div><h3>Automate</h3><p>Code, wire and integrate — software and hardware built in parallel.</p></div>
+      <div class="step reveal" data-d="4"><div class="no">04</div><div class="bar"></div><h3>Deploy</h3><p>Commissioning, testing and operator training until it runs clean.</p></div>
+      <div class="step reveal" data-d="4"><div class="no">05</div><div class="bar"></div><h3>Support</h3><p>Monitoring, remote diagnostics and AMC so it keeps running.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats" id="stats">
+  <div class="wrap">
+    <div class="stat-grid">
+      <div class="stat reveal" data-d="1"><div class="n" data-count="120" data-suffix="+">0</div><div class="l">Systems delivered across web, software &amp; plant floors</div></div>
+      <div class="stat reveal" data-d="2"><div class="n" data-count="40" data-suffix="%">0</div><div class="l">Average downtime cut with predictive automation</div></div>
+      <div class="stat reveal" data-d="3"><div class="n" data-count="5">0</div><div class="l">Disciplines under one roof, one contract</div></div>
+      <div class="stat reveal" data-d="4"><div class="n" data-count="99" data-suffix=".9%">0</div><div class="l">Uptime engineered into every deployment</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA BAND ============ -->
+<section class="cta-band">
+  <div class="wrap">
+    <div class="cta-inner reveal">
+      <span class="eyebrow" style="justify-content:center">Ready when you are</span>
+      <h2>Let's automate what's slowing you down.</h2>
+      <p>Whether it's a website, an AI model, a PLC retrofit or a whole production line — tell us the problem, we'll engineer the system.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">Start a project →</a>
+        <a href="#industrial" class="btn btn-ghost">See industrial work</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <span class="eyebrow">Get in touch</span>
+        <h2>Tell us what you want to build.</h2>
+        <p>Send a brief and we'll come back with an approach and a timeline. No jargon, no runaround.</p>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6" stroke-linecap="round"/></svg></span>
+            <div><div class="k">Email</div><div class="v">hello@aicovex.tech</div></div>
+          </div>
+          <div class="info-item">
+            <span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5c0 8.3 6.7 15 15 15 1 0 1.5-.9 1.2-1.8l-1-3a1.4 1.4 0 0 0-1.6-.8l-2.3.6-3.5-3.5.6-2.3a1.4 1.4 0 0 0-.8-1.6l-3-1C5.9 3.5 5 4 5 5Z"/></svg></span>
+            <div><div class="k">Phone</div><div class="v">+91 00000 00000</div></div>
+          </div>
+          <div class="info-item">
+            <span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div><div class="k">Studio</div><div class="v">Add your city / address</div></div>
+          </div>
+        </div>
+      </div>
+      <form class="reveal" data-d="1" id="contactForm" novalidate>
+        <div class="row-2">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" placeholder="Your name" required /></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" placeholder="you@company.com" required /></div>
+        </div>
+        <div class="field">
+          <label for="service">What do you need?</label>
+          <select id="service" name="service">
+            <option>Industrial Automation (PLC / VFD / HMI / Drives)</option>
+            <option>Software Automation &amp; Integration</option>
+            <option>AI / Computer Vision / Predictive</option>
+            <option>Website / Web Platform</option>
+            <option>Custom Software / App</option>
+            <option>Not sure yet — help me scope it</option>
+          </select>
+        </div>
+        <div class="field"><label for="msg">Project brief</label><textarea id="msg" name="msg" placeholder="Tell us about the machine, process or product..."></textarea></div>
+        <button type="submit" class="btn btn-primary">Send brief →</button>
+        <p class="form-note" id="formNote">We reply within one business day.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <span class="mark">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M16 2 3 9v14l13 7 13-7V9L16 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" style="color:var(--cyan)"/><path d="M16 9v14M9 12.5l7 3.5 7-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--amber)"/></svg>
+          </span>
+          AICOVEX <b style="color:var(--cyan)">&nbsp;TECH</b>
+        </a>
+        <p>Intelligent systems where AI and software meet the factory floor. Cloud to control panel, one engineering partner.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Services</h4>
+        <a href="#services">Artificial Intelligence</a>
+        <a href="#services">Software</a>
+        <a href="#services">Web &amp; Product</a>
+        <a href="#services">Automation</a>
+        <a href="#industrial">Industrial Automation</a>
+      </div>
+      <div class="foot-col">
+        <h4>Industrial</h4>
+        <a href="#industrial">PLC Programming</a>
+        <a href="#industrial">VFD &amp; Drives</a>
+        <a href="#industrial">HMI &amp; SCADA</a>
+        <a href="#industrial">Control Panels</a>
+        <a href="#industrial">Line Automation</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#process">Process</a>
+        <a href="#stats">Impact</a>
+        <a href="#contact">Contact</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span id="yr"></span> AICOVEX TECHNOLOGIES · All rights reserved.</p>
+      <div class="socials">
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0-.02-5ZM3 9h4v12H3zM10 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C21.4 8.65 22 11 22 14.1V21h-4v-6.1c0-1.45-.03-3.3-2-3.3s-2.3 1.57-2.3 3.2V21h-4z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3l-6.6 7.6L22 21h-5.8l-4.5-5.9L6.4 21H3.3l7-8.1L2.5 3h5.9l4 5.4L17.5 3Zm-1 16h1.6L8.1 4.7H6.4z"/></svg></a>
+        <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.47-1.1-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+  /* year */
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  /* theme toggle */
+  var root = document.documentElement, tbtn = document.getElementById("themeBtn");
+  var sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke-linecap="round"/></svg>';
+  var moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z" stroke-linejoin="round"/></svg>';
+  function apply(t){ root.setAttribute("data-theme", t); tbtn.innerHTML = t === "dark" ? sun : moon; }
+  var saved = null; try{ saved = localStorage.getItem("aicovex-theme"); }catch(e){}
+  apply(saved || (window.matchMedia("(prefers-color-scheme:light)").matches ? "light" : "dark"));
+  tbtn.addEventListener("click", function(){
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    apply(next); try{ localStorage.setItem("aicovex-theme", next); }catch(e){}
+  });
+
+  /* sticky nav shadow */
+  var hdr = document.getElementById("top");
+  function onScroll(){ hdr.classList.toggle("scrolled", window.scrollY > 12); }
+  onScroll(); window.addEventListener("scroll", onScroll, {passive:true});
+
+  /* mobile menu */
+  var mt = document.getElementById("menuToggle"), nl = document.getElementById("navLinks");
+  mt.addEventListener("click", function(){
+    var open = nl.classList.toggle("open");
+    mt.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  nl.addEventListener("click", function(e){ if(e.target.tagName === "A"){ nl.classList.remove("open"); mt.setAttribute("aria-expanded","false"); } });
+
+  /* duplicate ticker for seamless loop */
+  var tk = document.getElementById("ticker");
+  if(tk && tk.firstElementChild){ tk.appendChild(tk.firstElementChild.cloneNode(true)); }
+
+  /* reveal on scroll + counters + process bars */
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      en.target.classList.add("in");
+      if(en.target.querySelector){
+        en.target.querySelectorAll("[data-count]").forEach(runCount);
+      }
+      if(en.target.hasAttribute && en.target.hasAttribute("data-count")) runCount(en.target);
+      io.unobserve(en.target);
+    });
+  }, {threshold:0.18, rootMargin:"0px 0px -40px 0px"});
+  document.querySelectorAll(".reveal, [data-count]").forEach(function(el){ io.observe(el); });
+
+  function runCount(el){
+    if(el.dataset.done) return; el.dataset.done = "1";
+    var target = parseFloat(el.getAttribute("data-count"));
+    var suffix = el.getAttribute("data-suffix") || "";
+    if(reduce){ el.textContent = target + suffix; return; }
+    var dur = 1300, start = performance.now();
+    function tick(now){
+      var p = Math.min((now - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = target % 1 === 0 ? Math.round(target * eased) : (target * eased).toFixed(1);
+      el.textContent = val + suffix;
+      if(p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* contact form (front-end only) */
+  var form = document.getElementById("contactForm"), note = document.getElementById("formNote");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = form.name.value.trim(), email = form.email.value.trim();
+    if(!name || !email || email.indexOf("@") < 1){
+      note.textContent = "Please add your name and a valid email."; note.style.color = "var(--amber)"; return;
+    }
+    note.textContent = "Thanks " + name + " — brief received. We'll reply within one business day.";
+    note.style.color = "var(--cyan)"; form.reset();
+  });
+
+  /* ============ HERO CANVAS: signal lines + drive ring ============ */
+  var cv = document.getElementById("hero-canvas");
+  if(cv && !reduce){
+    var ctx = cv.getContext("2d"), W=0, H=0, dpr = Math.min(window.devicePixelRatio||1, 2), t=0;
+    var lines = [];
+    function css(v){ return getComputedStyle(root).getPropertyValue(v).trim(); }
+    function resize(){
+      var r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+      cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      lines = [];
+      var n = Math.max(5, Math.round(H/70));
+      for(var i=0;i<n;i++){
+        lines.push({ y:(i+.5)*(H/n), amp:8+Math.random()*22, sp:.4+Math.random()*.9,
+          ph:Math.random()*Math.PI*2, pulse:Math.random(), pv:.0015+Math.random()*.0025 });
+      }
+    }
+    function draw(){
+      t += 1;
+      ctx.clearRect(0,0,W,H);
+      var cyan = css("--cyan") || "#2CE6F6", amber = css("--amber") || "#FFB020";
+      // flowing signal lines
+      for(var i=0;i<lines.length;i++){
+        var L = lines[i];
+        ctx.beginPath();
+        for(var x=0;x<=W;x+=14){
+          var y = L.y + Math.sin((x*0.006) + t*0.01*L.sp + L.ph) * L.amp;
+          if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.strokeStyle = cyan; ctx.globalAlpha = 0.05; ctx.lineWidth = 1; ctx.stroke();
+        // travelling pulse dot
+        L.pulse += L.pv; if(L.pulse>1) L.pulse=0;
+        var px = L.pulse*W, py = L.y + Math.sin((px*0.006)+t*0.01*L.sp+L.ph)*L.amp;
+        var grad = ctx.createRadialGradient(px,py,0,px,py,6);
+        grad.addColorStop(0, cyan); grad.addColorStop(1, "transparent");
+        ctx.globalAlpha = 0.55; ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fill();
+      }
+      // drive ring (top-right) — rotating concentric arcs = motor/VFD
+      var cx = W*0.82, cy = H*0.30, R = Math.min(W,H)*0.20;
+      if(W>760){
+        for(var k=0;k<3;k++){
+          var rr = R*(0.5+k*0.28), a0 = t*0.004*(k%2?-1:1) + k;
+          ctx.beginPath();
+          ctx.arc(cx,cy,rr, a0, a0+Math.PI*1.35);
+          ctx.strokeStyle = k===1?amber:cyan; ctx.globalAlpha = 0.16; ctx.lineWidth = 1.4; ctx.stroke();
+          // tick node
+          var nx = cx+Math.cos(a0)*rr, ny = cy+Math.sin(a0)*rr;
+          ctx.globalAlpha = 0.5; ctx.fillStyle = k===1?amber:cyan;
+          ctx.beginPath(); ctx.arc(nx,ny,2.2,0,Math.PI*2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt=setTimeout(resize,180); });
+  }
+})();
+</script>
+</body>
+</html>
